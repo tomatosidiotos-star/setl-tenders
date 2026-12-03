@@ -1,0 +1,648 @@
+/* «Тендеры» в стиле setlgroup.ru: Inter, красный #ED1C24, текст #282828, серые плашки #F5F5F5, скругление 8px,
+   заголовки разделов прописными. Иконки — 3D «красное матовое стекло» (assets/tenders/glass/).
+   Шапка сайта position:fixed, map.js пишет её высоту в --header-h. */
+
+.tenders-page {
+  --red: #ED1C24;
+  --red-hover: #CD0008;
+  --red-soft: #FFE7E7;
+  --ink: #282828;
+  --muted: #7A7A7A;
+  --surface: #F5F5F5;
+  --line: #E0E0E0;
+  --radius: 0.5rem;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-lot: 0 0.375rem 1.25rem rgba(40, 40, 40, 0.08), 0 0.0625rem 0.25rem rgba(40, 40, 40, 0.04);
+  --shadow-hover: 0 1rem 2.5rem rgba(40, 40, 40, 0.1), 0 0.125rem 0.5rem rgba(40, 40, 40, 0.05);
+  font-family: Inter, sans-serif;
+  color: var(--ink);
+}
+.tenders-page__screen {
+  box-sizing: border-box;
+  width: min(100% - 5rem, 90rem); /* как контейнер шапки: 95rem и поля 2.5rem */
+  margin: 0 auto;
+  padding: calc(var(--header-h, 9.5rem) + 2rem) 0 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+}
+.tenders-page__title,
+.tstep__sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+/* заголовок раздела, как «АКЦИИ И СКИДКИ» на setlgroup.ru, только мельче */
+.tp-h2 { margin: 0; font: 600 2rem/1.15 Inter, sans-serif; text-transform: uppercase; color: var(--ink); }
+
+/* шапка: активный пункт и мессенджеры в верхней строке, слева от выбора города */
+.header-body__menu-item-link_active,
+.header-plank__link_active { color: #ED1C24 !important; }
+.tplank { display: flex; align-items: center; gap: 2rem; }
+.tmsg { display: flex; align-items: center; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+.tmsg__caption { margin-right: 0.25rem; font: 400 0.875rem/1 Inter, sans-serif; color: #7A7A7A; white-space: nowrap; }
+.tmsg__item { flex: none; }
+.tmsg__link {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.375rem;
+  filter: grayscale(1);
+  opacity: 0.55;
+  transition: filter 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
+}
+.tmsg__link:hover, .tmsg__link:focus-visible { filter: none; opacity: 1; transform: translateY(-1px); }
+.tmsg__link:focus-visible { outline: 2px solid #282828; outline-offset: 2px; }
+.tmsg__img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+
+/* плашки-ссылки: стеклянная иконка, название, подпись; при наведении — белая карточка с тенью */
+.tcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+.tcard {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.35s var(--ease), box-shadow 0.35s var(--ease), transform 0.35s var(--ease);
+}
+.tcard:hover { background: #fff; box-shadow: var(--shadow-hover); transform: translateY(-0.25rem); }
+.tcard:active { transform: translateY(-0.0625rem); box-shadow: 0 0.25rem 0.75rem rgba(40, 40, 40, 0.08); }
+.tcard:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.tcard__img {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
+  transition: transform 0.45s var(--ease);
+}
+.tcard:hover .tcard__img { transform: translateY(-0.25rem) rotate(-4deg) scale(1.06); }
+.tcard__body { min-width: 0; display: flex; flex-direction: column; gap: 0.375rem; }
+.tcard__title { font: 500 1.125rem/1.3 Inter, sans-serif; text-wrap: balance; padding-right: 1.5rem; }
+.tcard__text { font: 400 0.875rem/1.35 Inter, sans-serif; color: var(--muted); }
+.tcard__go {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+.tcard:hover .tcard__go { background: var(--red); color: #fff; }
+.tcard__go-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.35s var(--ease);
+}
+.tcard:hover .tcard__go-icon { transform: translate(0.0625rem, -0.0625rem); }
+
+/* круглые кнопки шапки (звонок, избранное, кабинет) — как на setlgroup.ru: розовый круг без обводки;
+   в копии их перебивает общий стиль .button */
+.header .header-body__links .header-body__profile {
+  border: 0;
+  border-radius: 50%;
+  background-color: #FFE7E7;
+  color: #ED1C24;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.header .header-body__links .header-body__profile:hover { background-color: #ED1C24; color: #fff; }
+
+/* «Как начать работать с Setl Group» — компактно, по схеме прототипа: заголовок слева, справа три горизонтальные
+   карточки (иконка + текст); скобка «одновременно» над 1 и 2, стрелка к 3.
+   steps.js ставит .tsteps_in, когда блок попадает на экран: карточки выезжают по очереди, скобка и стрелка
+   прорисовываются, карточка «Договор» один раз подсвечивается. Без JS и при reduce-motion всё видно сразу. */
+.tsteps {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 2rem;
+  padding: 1.5rem 2rem 1.75rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.tsteps__title { margin: 0; font-size: 1.375rem; line-height: 1.2; }
+.tsteps__flow {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 3rem minmax(0, 1fr);
+  align-items: stretch;
+  column-gap: 1rem;
+}
+.tsteps__group { min-width: 0; display: flex; flex-direction: column; }
+.tsteps__tag {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 0.875rem;
+  margin: 0 2rem 0.625rem;
+  font: 500 0.6875rem/1 Inter, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tsteps__tag::before, .tsteps__tag::after {
+  content: "";
+  flex: 1;
+  align-self: stretch;
+  border-top: 2px solid #CFCFCF;
+  transform: translateY(50%);
+}
+.tsteps__tag::before { border-left: 2px solid #CFCFCF; border-top-left-radius: 0.375rem; transform-origin: 100% 0; }
+.tsteps__tag::after { border-right: 2px solid #CFCFCF; border-top-right-radius: 0.375rem; transform-origin: 0 0; }
+.tsteps__pair, .tsteps__final { list-style: none; margin: 0; padding: 0; }
+.tsteps__pair { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.tsteps__final { display: flex; padding-top: 1.5rem; /* вровень с карточками под скобкой: её высота + отступ */ }
+.tsteps__arrow { align-self: center; padding-top: 1.5rem; color: var(--red); }
+.tsteps__arrow svg { display: block; width: 100%; height: 1.25rem; overflow: visible; }
+.tsteps__arrow-line { stroke-dasharray: 60; stroke-dashoffset: 0; }
+.tsteps__arrow-head { stroke-dasharray: 30; stroke-dashoffset: 0; }
+
+.tstep {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem 1rem 1rem;
+  border-radius: var(--radius);
+  background: #fff;
+  font: 400 0.875rem/1.4 Inter, sans-serif;
+  color: var(--muted);
+  transition: box-shadow 0.35s var(--ease), transform 0.35s var(--ease);
+}
+.tstep:hover { box-shadow: var(--shadow-hover); transform: translateY(-0.1875rem); }
+.tstep__icon { position: relative; flex: none; width: 4rem; height: 4rem; }
+.tstep__img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform 0.5s var(--ease); }
+.tstep:hover .tstep__img { transform: translateY(-0.25rem) rotate(-4deg) scale(1.06); }
+.tstep__num {
+  position: absolute;
+  top: -0.25rem;
+  left: -0.375rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font: 600 0.75rem/1.5rem Inter, sans-serif;
+  text-align: center;
+  box-shadow: 0 0 0 2px #fff;
+}
+.tstep__body { min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.tstep__title { font: 500 1.0625rem/1.25 Inter, sans-serif; color: var(--ink); }
+.tstep__link { color: var(--red); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.2s; }
+.tstep__link:hover { color: var(--red-hover); }
+.tstep__link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+.tstep_final { box-shadow: inset 0 0 0 2px var(--red); }
+.tstep_final:hover { box-shadow: inset 0 0 0 2px var(--red), var(--shadow-hover); }
+
+/* появление схемы */
+@media (prefers-reduced-motion: no-preference) {
+  .tsteps_ready .tstep { opacity: 0; transform: translateY(1.5rem); }
+  .tsteps_ready .tsteps__tag-text { opacity: 0; }
+  .tsteps_ready .tsteps__tag::before, .tsteps_ready .tsteps__tag::after { transform: translateY(50%) scaleX(0); }
+  .tsteps_ready .tsteps__arrow-line { stroke-dashoffset: 60; }
+  .tsteps_ready .tsteps__arrow-head { stroke-dashoffset: 30; }
+
+  .tsteps_in .tstep {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.7s var(--ease), transform 0.8s var(--ease), box-shadow 0.35s var(--ease);
+    transition-delay: calc(var(--i) * 0.14s), calc(var(--i) * 0.14s), 0s;
+  }
+  .tsteps_in .tstep_final { transition-delay: 0.75s, 0.75s, 0s; animation: tstep-glow 1.6s var(--ease) 1.3s 1 backwards; }
+  .tsteps_in .tstep:hover { transform: translateY(-0.1875rem); transition-delay: 0s; }
+  .tsteps_in .tsteps__tag::before, .tsteps_in .tsteps__tag::after {
+    transform: translateY(50%) scaleX(1);
+    transition: transform 0.7s var(--ease) 0.3s;
+  }
+  .tsteps_in .tsteps__tag-text { opacity: 1; transition: opacity 0.5s ease 0.75s; }
+  .tsteps_in .tsteps__arrow-line { stroke-dashoffset: 0; transition: stroke-dashoffset 0.55s var(--ease) 0.5s; }
+  .tsteps_in .tsteps__arrow-head { stroke-dashoffset: 0; transition: stroke-dashoffset 0.35s var(--ease) 0.95s; }
+  .tsteps_in .tsteps__arrow svg { animation: tsteps-nudge 2.8s ease-in-out 2s infinite; }
+  .tsteps_in .tstep__img { animation: tstep-pop 0.9s var(--ease) backwards; animation-delay: calc(var(--i) * 0.14s + 0.25s); }
+  .tsteps_in .tstep_final .tstep__img { animation-delay: 1s; }
+}
+@keyframes tstep-pop {
+  from { transform: translateY(0.75rem) scale(0.85); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes tstep-glow {
+  0% { box-shadow: inset 0 0 0 2px var(--red), 0 0 0 0 rgba(237, 28, 36, 0.35); }
+  60% { box-shadow: inset 0 0 0 2px var(--red), 0 0 0 0.75rem rgba(237, 28, 36, 0); }
+  100% { box-shadow: inset 0 0 0 2px var(--red), 0 0 0 0 rgba(237, 28, 36, 0); }
+}
+@keyframes tsteps-nudge {
+  0%, 70%, 100% { transform: none; }
+  80% { transform: translateX(0.375rem); }
+  90% { transform: translateX(-0.125rem); }
+}
+
+/* «Ближайшие тендеры» и карта: блок высотой в экран под шапкой, список прокручивается внутри */
+.tenders-page__body {
+  height: clamp(36rem, calc(100vh - var(--header-h, 9.5rem) - 3rem), 56rem);
+  display: flex;
+  gap: 1.5rem;
+}
+.tenders-page__list { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tenders-page__map {
+  position: relative;
+  z-index: 0; /* свой контекст наложения: слои Leaflet (z-index 400+) не должны вылезать над шапкой */
+  flex: none;
+  width: 40%; /* map.js ставит настоящую ширину: не шире половины ряда */
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.tlist__head { flex: none; display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 1.5rem; }
+.tlist__title { margin: 0; font: 600 2rem/1.15 Inter, sans-serif; text-transform: uppercase; }
+.tlist__date { margin: 0; font: 400 0.9375rem/1.3 Inter, sans-serif; color: var(--muted); }
+.tlist__empty { margin: 0; padding: 1.5rem; border-radius: var(--radius); background: var(--surface); color: var(--muted); }
+.tlist__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* запас под тень наведённого лота: без него прокрутка обрезает тень по краям; поля компенсируются отрицательными */
+  margin: -0.5rem -1.25rem 0;
+  padding: 0.5rem 1.25rem 1.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: #CFCFCF transparent;
+}
+.tgroup + .tgroup { margin-top: 2rem; }
+.tgroup__head { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.75rem; font: 500 1.25rem/1.2 Inter, sans-serif; }
+.tgroup__icon { flex: none; width: 3.25rem; height: 3.25rem; display: inline-flex; align-items: center; justify-content: center; }
+.tgroup__img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tgroup__count {
+  min-width: 1.75rem;
+  padding: 0 0.5rem;
+  box-sizing: border-box;
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--muted);
+  font: 500 0.875rem/1.75rem Inter, sans-serif;
+  text-align: center;
+}
+
+/* лот — серая плашка под текстом; наведение и подсветка с карты — белая карточка с тенью */
+.tgroup__lots { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.tlot {
+  padding: 1rem 1.25rem 1.125rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: background-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.tlot:hover, .tlot_hl { background: #fff; box-shadow: var(--shadow-lot); }
+.tlot_hl { box-shadow: inset 0 0 0 2px var(--red), var(--shadow-lot); }
+/* верхняя строка: срок и объекты слева, номер справа */
+.tlot__head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.625rem; }
+.tlot__tags { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.tlot__code { flex: none; font: 500 0.8125rem/1.2 Inter, sans-serif; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.tlot__name {
+  color: var(--ink);
+  text-decoration: none;
+  font: 500 1rem/1.45 Inter, sans-serif;
+  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+a.tlot__name { transition: color 0.2s; }
+a.tlot__name:hover { color: var(--red); }
+a.tlot__name:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tlot__obj:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.tlot__deadline {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3125rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--red-soft);
+  color: var(--red);
+  font: 500 0.875rem/1.2 Inter, sans-serif;
+  white-space: nowrap;
+}
+.tlot__obj {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.75rem;
+  border: 0;
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--ink);
+  font: 500 0.875rem/1.2 Inter, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+.tlot:hover .tlot__obj, .tlot_hl .tlot__obj { background: var(--surface); }
+.tlot__obj::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--red); }
+.tlot__obj:hover { color: var(--red); }
+/* объект, к которому перелетела карта (его карточка открыта) */
+.tlot__obj.tlot__obj_on, .tlot:hover .tlot__obj.tlot__obj_on { background: var(--red); color: #fff; }
+.tlot__obj.tlot__obj_on::before { background: #fff; }
+.tlot__obj:focus:not(:focus-visible) { outline: none; }
+.tlot__obj_off { cursor: default; color: var(--muted); }
+.tlot__obj_off::before { background: #B5B5B5; }
+.tlot__obj_off:hover { color: var(--muted); }
+.tlot__where { margin: 0.375rem 0 0; min-width: 0; max-width: 100%; font: 400 0.875rem/1.3 Inter, sans-serif; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* маркер, подсвеченный из списка */
+.tmark_hl { z-index: 1000 !important; }
+.tmark_hl .tmark__dot { transform: scale(1.35); box-shadow: 0 0 0 4px rgba(237, 28, 36, 0.28), 0 1px 4px rgba(0, 0, 0, 0.35); }
+.tmark__dot { transition: transform 0.15s; }
+
+/* markers */
+.tmark { background: transparent; border: 0; }
+.tmark__dot {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font: 700 12px/1 Inter, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tmark__dot_urgent { background: #ED1C24; }
+.tmark__dot_open { background: #4A4A4A; }
+.tmark__dot_none { background: #B5B5B5; }
+.tmark__dot_urgent::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid #ED1C24;
+  animation: tmark-pulse 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes tmark-pulse {
+  from { transform: scale(1); opacity: 0.8; }
+  to { transform: scale(2.1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tmark__dot_urgent::after { animation: none; display: none; }
+}
+
+/* popup */
+.tenders-popup .leaflet-popup-content-wrapper { padding: 0; border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
+.tenders-popup .leaflet-popup-content { margin: 0; width: 320px !important; }
+.tenders-popup .leaflet-popup-tip { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
+.card { padding: 10px 14px; font: 400 12.5px/1.3 Inter, sans-serif; color: #282828; }
+.card a { color: #ED1C24; }
+.card__title { font: 600 16px/1.2 Inter, sans-serif; }
+.card__meta { margin-top: 1px; color: #4a4a4a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card__address, .card__lot-name {
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card__address { margin-top: 1px; color: #7a7a7a; font-size: 11.5px; }
+.card__section { margin: 6px 0 2px; font: 600 10.5px/1.2 Inter, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; color: #7a7a7a; }
+.card__lots { list-style: none; margin: 0; padding: 0; }
+.card__lot { padding: 3px 0; border-top: 1px solid #eee; }
+.card__lot:first-child { border-top: 0; }
+.card__lot-deadline { margin-top: 0; color: #4a4a4a; font-size: 11.5px; }
+.card__lot_urgent .card__lot-deadline { color: #ED1C24; }
+.card__more { margin-top: 1px; color: #7a7a7a; }
+.card__empty { margin: 6px 0 0; color: #4a4a4a; }
+.card__contact { margin-top: 0; }
+.card__person { font-weight: 600; }
+.card__position { color: #4a4a4a; }
+.card__reach { margin-top: 1px; }
+.card__note { margin-top: 1px; color: #7a7a7a; font-style: italic; font-size: 11.5px; }
+.card__etp { margin-top: 6px; padding-top: 5px; border-top: 1px solid #eee; font-weight: 600; }
+
+.tenders-page__date_error { color: #b0262c; }
+
+/* compact map attribution: text + «i» button in one row; collapsed leaves only the button */
+.tenders-page__map .leaflet-bottom.leaflet-right { display: flex; align-items: center; gap: 4px; padding: 0 6px 6px 0; }
+.tenders-page__map .leaflet-bottom.leaflet-right .leaflet-control { float: none; clear: none; margin: 0; }
+.tenders-page__map .leaflet-control-attribution {
+  order: 1;
+  max-width: 260px;
+  padding: 3px 8px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #4a4a4a;
+  font: 400 10.5px/1.35 Inter, sans-serif;
+}
+.tenders-page__map .leaflet-control-attribution a { color: #4a4a4a; }
+.tattr__btn {
+  order: 2;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.125rem 0.5rem rgba(40, 40, 40, 0.12);
+  color: #4a4a4a;
+  font: italic 700 0.8125rem/1.75rem Georgia, serif;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s;
+}
+.tattr__btn:hover {
+  color: #ED1C24;
+  transform: translateY(-0.125rem);
+  box-shadow: 0 0.5rem 1.25rem rgba(40, 40, 40, 0.16), 0 0.125rem 0.375rem rgba(40, 40, 40, 0.08);
+}
+.tattr__btn:focus-visible { outline: 2px solid #282828; outline-offset: 2px; }
+.tattr_collapsed .leaflet-control-attribution { display: none; }
+
+/* map full screen: the browser's own, or the map over the whole window where an element cannot go full screen */
+/* кнопки карты (масштаб Leaflet и полный экран): белые круги без обводки, мягкая тень; при наведении — приподнимаются,
+   тень глубже, значок красный. Группы Leaflet (.leaflet-bar) разбираем на отдельные кнопки с промежутком. */
+.tenders-page__map .leaflet-top.leaflet-left .leaflet-control { margin: 1rem 0 0 1rem; }
+.tenders-page__map .leaflet-top.leaflet-left .leaflet-control + .leaflet-control { margin-top: 0.5rem; }
+.tenders-page__map .leaflet-bottom.leaflet-right { padding: 0 1rem 1rem 0; }
+.tenders-page__map .leaflet-bar,
+.leaflet-touch .tenders-page__map .leaflet-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.tenders-page__map .leaflet-bar a,
+.leaflet-touch .tenders-page__map .leaflet-bar a,
+.tfull__btn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #282828;
+  font: 300 1.625rem/1 Inter, sans-serif;
+  text-decoration: none;
+  box-shadow: 0 0.125rem 0.5rem rgba(40, 40, 40, 0.12);
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s;
+}
+.tenders-page__map .leaflet-bar a:first-child,
+.tenders-page__map .leaflet-bar a:last-child { border-radius: 50%; }
+.tenders-page__map .leaflet-bar a:hover,
+.tfull__btn:hover {
+  background: #fff;
+  color: #ED1C24;
+  transform: translateY(-0.125rem);
+  box-shadow: 0 0.5rem 1.25rem rgba(40, 40, 40, 0.16), 0 0.125rem 0.375rem rgba(40, 40, 40, 0.08);
+}
+.tenders-page__map .leaflet-bar a:active,
+.tfull__btn:active { transform: none; box-shadow: 0 0.125rem 0.375rem rgba(40, 40, 40, 0.12); }
+.tenders-page__map .leaflet-bar a.leaflet-disabled,
+.tenders-page__map .leaflet-bar a.leaflet-disabled:hover {
+  background: #fff;
+  color: #CFCFCF;
+  transform: none;
+  box-shadow: 0 0.125rem 0.5rem rgba(40, 40, 40, 0.08);
+  cursor: default;
+}
+.tenders-page__map .leaflet-bar a:focus-visible,
+.tfull__btn:focus-visible { outline: 2px solid #282828; outline-offset: 2px; }
+/* значки — один набор SVG одной толщины (1.75 при 18px): «+» и «−» рисуем маской вместо символов шрифта,
+   у которых своя толщина и смещение вниз */
+.tfull__btn svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.tenders-page__map .leaflet-control-zoom a { font-size: 0; }
+.tenders-page__map .leaflet-control-zoom a > span { display: none; }
+.tenders-page__map .leaflet-control-zoom a::before {
+  content: "";
+  width: 1.125rem;
+  height: 1.125rem;
+  background: currentColor;
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
+.tenders-page__map .leaflet-control-zoom-in {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+}
+.tenders-page__map .leaflet-control-zoom-out {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+
+/* подложка чёрно-белая (Esri Light Gray Canvas: вектор MapLibre или растр); маркеры и подписи кнопок остаются цветными */
+.tenders-page__map .leaflet-gl-layer,
+.tenders-page__map .maplibregl-canvas,
+.tenders-page__map .leaflet-tile-pane { filter: grayscale(1); }
+@media (prefers-reduced-motion: reduce) {
+  .tenders-page__map .leaflet-bar a, .tfull__btn { transition: none; }
+  .tenders-page__map .leaflet-bar a:hover, .tfull__btn:hover { transform: none; }
+}
+.tenders-page__map.tmap_full { width: 100% !important; height: 100% !important; border: 0; border-radius: 0; }
+.tmap-fullpage, .tmap-fullpage body { overflow: hidden; }
+.tmap-fullpage { scrollbar-gutter: auto !important; } /* the site reserves a scrollbar gutter on html */
+.tmap-fullpage .tenders-page__map.tmap_full { position: fixed; inset: 0; z-index: 10000; width: auto !important; height: auto !important; }
+
+/* contacts dialog */
+.tcontacts {
+  box-sizing: border-box;
+  width: min(66rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: #fff;
+  color: #282828;
+  font-family: Inter, sans-serif;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+  overflow: auto;
+}
+.tcontacts::backdrop { background: rgba(20, 20, 20, 0.5); }
+.tcontacts[open] { animation: tcontacts-in 0.18s ease-out; }
+@keyframes tcontacts-in { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tcontacts[open] { animation: none; } }
+.tcontacts__inner { padding: 1.5rem 1.75rem 1.75rem; }
+.tcontacts__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.tcontacts__title { margin: 0; font: 600 1.5rem/1.2 Inter, sans-serif; }
+.tcontacts__hint { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--muted, #6e6e6e); }
+.tcontacts__close {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f2f2f2;
+  color: #282828;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.tcontacts__close:hover { background: #e6e6e6; }
+.tcontacts__close:focus-visible { outline: 3px solid #282828; outline-offset: 2px; }
+.tcontacts__close-icon { width: 1.25rem; height: 1.25rem; }
+.tcontacts__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.tdept { padding: 1.25rem; border: 1px solid #ececec; border-radius: 0.75rem; background: #f7f7f8; }
+.tdept__title { margin: 0; font: 600 1rem/1.25 Inter, sans-serif; }
+.tdept__sub { margin: 0.375rem 0 1rem; min-height: 4.05em; /* 3 lines: names line up across cards */ font-size: 0.8125rem; line-height: 1.35; color: #6e6e6e; }
+.tdept__people { list-style: none; margin: 0; padding: 0; }
+.tperson + .tperson { margin-top: 0.875rem; padding-top: 0.875rem; border-top: 1px solid #e6e6e6; }
+.tperson__name { font: 600 0.9375rem/1.3 Inter, sans-serif; }
+.tperson__role { margin-top: 0.125rem; font-size: 0.8125rem; line-height: 1.3; color: #6e6e6e; }
+.tperson__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+  color: #282828;
+  font: 500 0.875rem/1.3 Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tperson__phone:hover { color: #ED1C24; }
+.tperson__phone:focus-visible { outline: 2px solid #282828; outline-offset: 2px; border-radius: 2px; }
+.tperson__icon { flex: none; width: 1rem; height: 1rem; color: #ED1C24; }
+
+/* планшеты и телефоны: страница прокручивается, список над картой */
+@media (max-width: 1280px) {
+  .tsteps { grid-template-columns: minmax(0, 1fr); row-gap: 1.25rem; }
+  .tcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tmsg__caption { display: none; }
+}
+@media (max-width: 960px) {
+  .tenders-page__screen { width: calc(100% - 2rem); gap: 2.5rem; padding-top: calc(var(--header-h, 4rem) + 1.25rem); }
+  .tp-h2, .tlist__title { font-size: 1.5rem; }
+  .tsteps { grid-template-columns: minmax(0, 1fr); padding: 1.5rem 1.25rem 1.75rem; }
+  .tsteps__title { margin-bottom: 1.25rem; }
+  .tsteps__flow { grid-template-columns: minmax(0, 1fr); row-gap: 0.75rem; }
+  .tsteps__final, .tsteps__arrow { padding-top: 0; }
+  .tsteps__arrow { justify-self: center; width: 3rem; transform: rotate(90deg); }
+  .tsteps__tag { margin: 0 1.5rem 0.75rem; }
+  .tenders-page__body { height: auto; flex-direction: column; gap: 1.5rem; }
+  .tlist__scroll { overflow: visible; margin: 0; padding: 0; }
+  .tenders-page__map { width: 100%; height: 65vh; min-height: 20rem; }
+  .tcontacts__grid { grid-template-columns: minmax(0, 1fr); }
+  .tdept__sub { min-height: 0; }
+}
+@media (max-width: 640px) {
+  .tcards { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .tcard { min-height: 0; padding: 1rem 3rem 1rem 1rem; }
+  .tcard__img { width: 3.5rem; height: 3.5rem; }
+  .tsteps__pair { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .tplank { gap: 1rem; }
+  .tcontacts__inner { padding: 1.25rem 1rem 1.25rem; }
+}

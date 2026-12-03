@@ -1,0 +1,34 @@
+/* Static stand-ins for sliders that the live site fills with JavaScript. */
+.sliders-main__swiper { position: relative; height: 100%; min-height: inherit; }
+.static-slide { position: absolute; inset: 0; display: block; border-radius: inherit; overflow: hidden; color: #fff; text-decoration: none; }
+.static-slide__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.static-slide__text { position: absolute; left: 32px; right: 32px; bottom: 32px; display: flex; flex-direction: column; gap: 8px;
+  text-shadow: 0 1px 12px rgba(0,0,0,.45); }
+.static-slide__title { font: 600 40px/1.1 Montserrat, sans-serif; }
+.static-slide__description { font: 400 18px/1.3 Inter, sans-serif; }
+
+/* Photo must not change the card's own layout: it fills the slider box the site's CSS already sizes. */
+.project-card__slider { position: relative; overflow: hidden; }
+.static-card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* SetlPicture: the site adds .image_loaded from JS once the full photo arrives; in the copy it is always loaded. */
+.image .image__origin { opacity: 1 !important; }
+.image .image__preview { opacity: 0 !important; }
+
+/* «Акции и скидки»: slides are loaded by a separate API call in the browser and are not in the page;
+   an empty slider with arrows looks broken, so the section is hidden in the copy. */
+section.section.actions { display: none; }
+
+/* The site shows the menu row only from 1281px; narrower desktops get the JS «Меню» popup, which is dead in the
+   copy. Keep the row (and «Тендеры») visible down to 1024px; make room by hiding the phone text (icon stays). */
+@media screen and (min-width: 1024px) and (max-width: 1280px) {
+  .header-body__menu-list { display: flex !important; align-items: center; margin-left: 1rem; }
+  .header-body__menu-item-link { white-space: nowrap; }
+  .header-body__phone { display: none !important; }
+}
+
+@media (max-width: 768px) {
+  .static-slide__text { left: 16px; right: 16px; bottom: 16px; }
+  .static-slide__title { font-size: 24px; }
+  .static-slide__description { font-size: 14px; }
+}
