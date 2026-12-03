@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Страница «Тендеры» — что изменили и почему</title>
+<style>
+  @font-face { font-display: swap; font-family: Inter; font-weight: 400; src: url(assets/Inter-Regular.woff2) format("woff2"); }
+  @font-face { font-display: swap; font-family: Inter; font-weight: 500; src: url(assets/Inter-Medium.woff2) format("woff2"); }
+  @font-face { font-display: swap; font-family: Inter; font-weight: 600; src: url(assets/Inter-SemiBold.woff2) format("woff2"); }
+
+  /* стиль страницы «Тендеры»: Inter, красный #ED1C24, текст #282828, серые плашки #F5F5F5, скругление 8px */
+  :root { --red: #ED1C24; --red-hover: #CD0008; --ink: #282828; --muted: #7A7A7A; --surface: #F5F5F5; --line: #E0E0E0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 400 1rem/1.5 Inter, sans-serif; }
+  a { color: var(--red); text-underline-offset: 3px; }
+  a:hover { color: var(--red-hover); }
+  .wrap { width: min(100% - 5rem, 75rem); margin: 0 auto; padding: 2rem 0 5rem; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+  .top__logo { display: block; height: 3.5rem; }
+  .top__back {
+    display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-radius: 0.5rem;
+    background: var(--surface); color: var(--ink); font-weight: 500; text-decoration: none;
+    transition: background-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  }
+  .top__back:hover { background: #fff; color: var(--ink); box-shadow: 0 0.5rem 1.5rem rgba(40, 40, 40, 0.1); transform: translateY(-0.125rem); }
+  .top__back svg { width: 1.125rem; height: 1.125rem; color: var(--red); }
+
+  h1 { margin: 2.5rem 0 0.5rem; font: 600 2rem/1.15 Inter, sans-serif; text-transform: uppercase; }
+  .date { margin: 0 0 1.5rem; color: var(--muted); font-size: 0.9375rem; }
+  .lead { max-width: 50rem; margin: 0 0 3rem; font-size: 1.125rem; }
+  h2 { margin: 0 0 0.75rem; font: 600 1.5rem/1.2 Inter, sans-serif; text-transform: uppercase; }
+  .note { margin: 0 0 1.5rem; color: var(--muted); }
+
+  /* изменения: строка — серая плашка, четыре колонки */
+  .changes { display: flex; flex-direction: column; gap: 0.5rem; margin: 0 0 3.5rem; padding: 0; list-style: none; }
+  .changes__head, .change { display: grid; grid-template-columns: 13rem repeat(3, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .changes__head { padding: 0 1.5rem 0.25rem; color: var(--muted); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+  .change { padding: 1.25rem 1.5rem; border-radius: 0.5rem; background: var(--surface); }
+  .change__block { font-weight: 600; }
+  .change__was { color: var(--muted); }
+  .change__label { display: none; }
+
+  .limits { margin: 0; padding: 1.25rem 1.5rem 1.25rem 2.75rem; border-radius: 0.5rem; background: var(--surface); }
+  .limits li + li { margin-top: 0.5rem; }
+
+  @media (max-width: 900px) {
+    .wrap { width: calc(100% - 2rem); }
+    h1 { font-size: 1.5rem; } h2 { font-size: 1.25rem; }
+    .changes__head { display: none; }
+    .change { grid-template-columns: minmax(0, 1fr); row-gap: 0.75rem; }
+    .change__label { display: block; color: var(--muted); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="tenders.html"><img class="top__logo" src="assets/4a97c09b-bf01-40e8-badf-8499686c599a.svg" alt="Setl Group"></a>
+    <a class="top__back" href="tenders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Страница «Тендеры»</a>
+  </header>
+
+  <h1>Страница «Тендеры» — что изменили и почему</h1>
+  <p class="date">3 декабря 2026</p>
+  <p class="lead">Страница «Тендеры» приведена к стилю setlgroup.ru: та же шапка, шрифт, цвета и карточки, что на остальных страницах сайта. Состав и функции страницы прежние, изменились подача и удобство. Посмотреть: <a href="tenders.html">страница «Тендеры»</a>.</p>
+
+  <h2>Что изменили и почему</h2>
+  <p class="note">Главное: страница выглядит как часть setlgroup.ru, а не отдельный сервис, и её легче читать.</p>
+
+  <div class="changes__head" aria-hidden="true"><span>Блок</span><span>Было</span><span>Стало</span><span>Почему</span></div>
+  <ul class="changes">
+    <li class="change"><div class="change__block">Шапка</div><div class="change__was"><span class="change__label">Было</span>Урезанная: «Меню», «Контакты» и ряд мессенджеров вместо телефона и кнопок</div><div><span class="change__label">Стало</span>Как на setlgroup.ru: полное меню, телефон, кнопки звонка, избранного и кабинета, выбор города. «Контакты» на этой странице открывают контакты тендерного отдела</div><div><span class="change__label">Почему</span>Шапка одинакова на всех страницах сайта, человек не теряется при переходе</div></li>
+    <li class="change"><div class="change__block">Мессенджеры</div><div class="change__was"><span class="change__label">Было</span>Четыре крупные цветные иконки в основной строке шапки</div><div><span class="change__label">Стало</span>В верхней строке справа, перед выбором города, с подписью «Тендеры в мессенджерах». Серые, цветные при наведении</div><div><span class="change__label">Почему</span>Цветные значки разных брендов выбивались из шапки и спорили с логотипом. Наверху они доступны и не мешают</div></li>
+    <li class="change"><div class="change__block">Кнопки быстрых действий</div><div class="change__was"><span class="change__label">Было</span>Четыре одинаковые сплошные красные кнопки</div><div><span class="change__label">Стало</span>Серые карточки с иконкой, названием и пояснением («График 2026–2027, PDF», «Открытые процедуры на ЭТП Praktis»). При наведении — белая карточка с тенью</div><div><span class="change__label">Почему</span>Четыре красные кнопки подряд неразличимы. Карточки повторяют приём setlgroup.ru, а пояснение говорит, что откроется по ссылке</div></li>
+    <li class="change"><div class="change__block">Иконки</div><div class="change__was"><span class="change__label">Было</span>Иллюстрации разных стилей</div><div><span class="change__label">Стало</span>Единый набор объёмных иконок «красное матовое стекло» в фирменных цветах.</div><div><span class="change__label">Почему</span>Один стиль на всей странице.</div></li>
+    <li class="change"><div class="change__block">«Как начать работать с Setl Group»</div><div class="change__was"><span class="change__label">Было</span>Схема из прототипа: заголовок слева, три шага, скобка «одновременно» над шагами 1 и 2, стрелка к шагу 3</div><div><span class="change__label">Стало</span>Та же схема без изменений, приведённая к единому стилю страницы: белые карточки на сером, стеклянные иконки, плавное появление при прокрутке</div><div><span class="change__label">Почему</span>Схема уже понятна, поменяли только оформление, чтобы она не выбивалась из страницы</div></li>
+    <li class="change"><div class="change__block">«Ближайшие тендеры»</div><div class="change__was"><span class="change__label">Было</span>Строки текста без подложки</div><div><span class="change__label">Стало</span>Каждый лот на своей карточке. Сверху срок и объект, справа номер лота, ниже название и адрес. Шрифт крупнее</div><div><span class="change__label">Почему</span>Лоты проще отличить друг от друга. Срок подачи — главное для участника, поэтому он первым</div></li>
+    <li class="change"><div class="change__block">Список и карта</div><div class="change__was"><span class="change__label">Было</span>По клику на объект карта прыгала к нему в два рывка</div><div><span class="change__label">Стало</span>Один плавный перелёт, карточка объекта открывается целиком. Выбранный объект подсвечен в списке красным</div><div><span class="change__label">Почему</span>Видно, куда переместилась карта и к какому лоту относится карточка</div></li>
+    <li class="change"><div class="change__block">Карта</div><div class="change__was"><span class="change__label">Было</span>Цветная подложка, стандартные серые кнопки</div><div><span class="change__label">Стало</span>Чёрно-белая подложка, белые круглые кнопки с тенью</div><div><span class="change__label">Почему</span>Красные маркеры объектов лучше видны. Кнопки в стиле сайта</div></li>
+    <li class="change"><div class="change__block">Шрифты и цвета</div><div class="change__was"><span class="change__label">Было</span>Montserrat в заголовках, свои оттенки красного</div><div><span class="change__label">Стало</span>Inter и фирменный красный, как на setlgroup.ru. Заголовки разделов прописными</div><div><span class="change__label">Почему</span>Единый фирменный стиль</div></li>
+    <li class="change"><div class="change__block">Компоновка</div><div class="change__was"><span class="change__label">Было</span>Всё втиснуто в один экран без прокрутки</div><div><span class="change__label">Стало</span>Страница прокручивается. Список с картой — блок высотой в экран, список листается внутри</div><div><span class="change__label">Почему</span>Блокам не приходится ужиматься, текст не мельчит</div></li>
+  </ul>
+
+  <h2>Что учесть при просмотре</h2>
+  <p class="note">Это прототип для показа, не рабочая страница сайта.</p>
+  <ul class="limits">
+    <li>«Меню», выбор города и круглые кнопки в шапке не работают: на настоящем сайте их обслуживает его код.</li>
+    <li>Тендеры показаны по снимку данных на 23.11.2026 17:01, сроки в списке уже могли пройти.</li>
+    <li>Страница закрыта от поисковиков, чтобы копия не появлялась в поиске рядом с setlgroup.ru.</li>
+  </ul>
+</div>
+</body>
+</html>
