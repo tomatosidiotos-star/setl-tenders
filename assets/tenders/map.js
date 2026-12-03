@@ -23,9 +23,10 @@
   var DEFAULT_VIEW = [59.9343, 30.3351];
   var SPB_BOUNDS = [[59.45, 29.35], [60.35, 31.05]];
   var MIN_ZOOM = 9;
-  var MAP_RATIO = 1.2; // width / height: a little wider than tall
+  var MAP_RATIO = 1.2; // ширина / высота карты: чуть шире, чем высота
   var MAP_SHARE = 0.5; // and at most half of the row, the rest is the list
   var PAN_PADDING = 20;
+  var CARD_MAX_H = 600; // px, предел высоты карточки объекта
   var NARROW = "(max-width: 960px)"; // list and map stacked: tenders.css sizes the map
 
   function syncHeaderHeight() {
@@ -39,7 +40,7 @@
       return;
     }
     var body = mapEl.parentNode;
-    var w = Math.min(body.clientWidth * MAP_SHARE, body.clientHeight * MAP_RATIO);
+    var w = Math.min(body.clientWidth * MAP_SHARE, mapEl.clientHeight * MAP_RATIO); // высоту задаёт tenders.css
     mapEl.style.width = Math.max(320, Math.round(w)) + "px";
   }
 
@@ -207,6 +208,21 @@
     map.addControl(new Control());
   }
 
+  // Щипок на тачпаде браузер присылает как колесо с ctrlKey: без перехвата он масштабировал бы всю страницу.
+  // Отдаём его карте — шаг масштаба на каждые ~60 единиц прокрутки, вокруг точки под курсором.
+  function pinchZoom(map, mapEl) {
+    var acc = 0;
+    mapEl.addEventListener("wheel", function (e) {
+      if (!e.ctrlKey) return; // обычное колесо — прокрутка страницы
+      e.preventDefault();
+      acc += e.deltaY;
+      if (Math.abs(acc) < 60) return;
+      var z = map.getZoom() + (acc < 0 ? 1 : -1);
+      acc = 0;
+      map.setZoomAround(map.mouseEventToContainerPoint(e), z);
+    }, { passive: false });
+  }
+
   // One card at a time: hover previews it, click pins it (links become clickable) until the map is clicked.
   function cardPopups(map) {
     var popup = null;
@@ -215,24 +231,96 @@
     function open(obj, latLng, markerSize, pin) {
       if (popup) popup.remove();
       pinned = pin;
-      // hard bound: card + marker + autoPan padding must fit the map; taller content scrolls inside the card
-      var maxH = Math.max(120, map.getSize().y - markerSize - 2 * PAN_PADDING - 16);
+      // высота карточки: не больше CARD_MAX_H и не выше карты; длиннее — прокручивается середина, кнопка ЭТП внизу
+      var maxH = Math.min(CARD_MAX_H, Math.max(160, map.getSize().y - 2 * PAN_PADDING));
+      var holder = document.createElement("div");
+      holder.innerHTML = window.renderCard(obj, { pinned: pin });
+      var card = holder.firstChild;
+      card.style.maxHeight = maxH + "px";
+      // карта под карточку НЕ сдвигается (иначе точка уезжает из-под курсора и карточка закрывается):
+      // карточка сама встаёт туда, где хватает места, — см. place()
       popup = L.popup({
         className: "tenders-popup",
         closeButton: false,
-        autoPan: true,
-        autoPanPadding: [PAN_PADDING, PAN_PADDING],
+        autoPan: false,
         minWidth: 300,
         maxWidth: 340,
-        maxHeight: maxH,
-        offset: [0, -(markerSize / 2 + 2)], // card sits above the marker, never over it
+        offset: [0, 0],
         closeOnClick: false,
         autoClose: false,
       })
         .setLatLng(latLng)
-        .setContent(window.renderCard(obj, { pinned: pin }))
+        .setContent(card)
         .openOn(map);
+      popup._markerSize = markerSize;
+      place();
+      // разделитель над кнопкой — только когда содержимое действительно прокручивается
+      var scroll = card.querySelector(".card__scroll");
+      if (scroll && scroll.scrollHeight > scroll.clientHeight + 1) card.classList.add("card_overflow");
     }
+
+    // Куда поставить карточку относительно точки: сверху, если влезает, иначе снизу, иначе сбоку (справа/слева);
+    // если не влезает нигде — туда, где больше места, и ниже ростом. Хвостик смотрит на точку.
+    function place() {
+      if (!popup || !popup.getElement()) return;
+      var el = popup.getElement();
+      var wrap = el.querySelector(".leaflet-popup-content-wrapper");
+      var tip = el.querySelector(".leaflet-popup-tip-container");
+      var card = el.querySelector(".card");
+      var size = map.getSize();
+      var p = map.latLngToContainerPoint(popup.getLatLng());
+      var half = popup._markerSize / 2;
+      var PAD = PAN_PADDING;
+      var V_GAP = half + 14; // от центра точки до края карточки: радиус точки + хвостик
+      var H_GAP = half + 10;
+
+      function rect() {
+        var r = wrap.getBoundingClientRect();
+        var m = map.getContainer().getBoundingClientRect();
+        return { left: r.left - m.left, top: r.top - m.top, w: r.width, h: r.height };
+      }
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+      var r = rect();
+      var spaceAbove = p.y - V_GAP - PAD;
+      var spaceBelow = size.y - p.y - V_GAP - PAD;
+      var fitsSide = function (side) {
+        return side === "right" ? size.x - p.x - H_GAP - PAD >= r.w : p.x - H_GAP - PAD >= r.w;
+      };
+      var side;
+      if (spaceAbove >= r.h) side = "above";
+      else if (spaceBelow >= r.h) side = "below";
+      else if (fitsSide("right")) side = "right";
+      else if (fitsSide("left")) side = "left";
+      else {
+        side = spaceAbove >= spaceBelow ? "above" : "below";
+        card.style.maxHeight = Math.max(160, Math.max(spaceAbove, spaceBelow)) + "px";
+        r = rect();
+      }
+
+      var left, top;
+      if (side === "above" || side === "below") {
+        left = clamp(p.x - r.w / 2, PAD, size.x - PAD - r.w);
+        top = side === "above" ? p.y - V_GAP - r.h : p.y + V_GAP;
+      } else {
+        left = side === "right" ? p.x + H_GAP : p.x - H_GAP - r.w;
+        top = clamp(p.y - r.h / 2, PAD, size.y - PAD - r.h);
+      }
+
+      // сдвигаем через offset попапа: Leaflet сам держит его привязанным к точке при перемещении и масштабе
+      var off = popup.options.offset;
+      popup.options.offset = L.point(off[0] !== undefined ? off[0] : off.x, off[1] !== undefined ? off[1] : off.y)
+        .add([left - r.left, top - r.top]);
+      popup.update();
+
+      el.classList.remove("tenders-popup_above", "tenders-popup_below", "tenders-popup_side");
+      el.classList.add(side === "above" || side === "below" ? "tenders-popup_" + side : "tenders-popup_side");
+      // хвостик — над точкой (в пределах скругления карточки)
+      var shift = side === "above" || side === "below" ? clamp(p.x - (left + r.w / 2), -r.w / 2 + 24, r.w / 2 - 24) : 0;
+      if (tip) tip.style.marginLeft = -20 + shift + "px";
+    }
+
+    map.on("zoomend", place);
 
     function close() {
       if (popup) popup.remove();
@@ -355,7 +443,11 @@
       maxBounds: SPB_BOUNDS,
       maxBoundsViscosity: 1,
       minZoom: MIN_ZOOM,
+      // колесо над картой листает страницу, а не масштабирует карту: иначе прокрутка «залипает» на карте.
+      // Масштаб — кнопки +/−, двойной щелчок, щипок (тачпад — ниже, сенсорный экран — сам Leaflet)
+      scrollWheelZoom: false,
     });
+    pinchZoom(map, mapEl);
     var attribution = compactAttribution(map, mapEl);
     fullscreenControl(map, mapEl, function () {
       sizeMap(mapEl);
