@@ -223,18 +223,38 @@
     }, { passive: false });
   }
 
-  // One card at a time: hover previews it, click pins it (links become clickable) until the map is clicked.
+  // Одна карточка за раз. На компьютере она работает как выпадающее меню: навёл на точку — открылась и сразу
+  // кликабельна, увёл курсор с точки и с карточки — через CLOSE_DELAY закрылась (успеваешь перевести курсор
+  // с точки на карточку). Щелчок не нужен. На телефоне и планшете (нет наведения) — открывается тапом по точке,
+  // закрывается тапом по карте. Открытая из списка («показать на карте») держится, пока не щёлкнут по карте
+  // или не откроют другую.
+  var CLOSE_DELAY = 350; // мс
   function cardPopups(map) {
     var popup = null;
-    var pinned = false;
+    var current = null; // объект открытой карточки
+    var sticky = false;
+    var timer = null;
+    var canHover = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
 
-    function open(obj, latLng, markerSize, pin) {
+    function cancelClose() {
+      clearTimeout(timer);
+      timer = null;
+    }
+    function closeLater() {
+      if (sticky || !popup) return;
+      cancelClose();
+      timer = setTimeout(close, CLOSE_DELAY);
+    }
+
+    function open(obj, latLng, markerSize) {
+      cancelClose();
+      if (popup && current === obj) return; // уже открыта
       if (popup) popup.remove();
-      pinned = pin;
+      current = obj;
       // высота карточки: не больше CARD_MAX_H и не выше карты; длиннее — прокручивается середина, кнопка ЭТП внизу
       var maxH = Math.min(CARD_MAX_H, Math.max(160, map.getSize().y - 2 * PAN_PADDING));
       var holder = document.createElement("div");
-      holder.innerHTML = window.renderCard(obj, { pinned: pin });
+      holder.innerHTML = window.renderCard(obj, { pinned: true });
       var card = holder.firstChild;
       card.style.maxHeight = maxH + "px";
       // карта под карточку НЕ сдвигается (иначе точка уезжает из-под курсора и карточка закрывается):
@@ -254,6 +274,11 @@
         .openOn(map);
       popup._markerSize = markerSize;
       place();
+      var el = popup.getElement();
+      // только пока это открытая карточка: прежняя ещё ~0,2 с растворяется и не должна управлять новой
+      var mine = popup;
+      el.addEventListener("mouseenter", function () { if (popup === mine) cancelClose(); });
+      el.addEventListener("mouseleave", function () { if (popup === mine) closeLater(); });
       // разделитель над кнопкой — только когда содержимое действительно прокручивается
       var scroll = card.querySelector(".card__scroll");
       if (scroll && scroll.scrollHeight > scroll.clientHeight + 1) card.classList.add("card_overflow");
@@ -271,6 +296,12 @@
       var p = map.latLngToContainerPoint(popup.getLatLng());
       var half = popup._markerSize / 2;
       var PAD = PAN_PADDING;
+      // поля, куда карточке нельзя: слева колонка кнопок карты, снизу строка подписи
+      var ctrl = map.getContainer();
+      var leftBar = ctrl.querySelector(".leaflet-top.leaflet-left");
+      var bottomBar = ctrl.querySelector(".leaflet-bottom.leaflet-right");
+      var PAD_L = PAD + (leftBar ? leftBar.offsetWidth : 0);
+      var PAD_B = PAD + (bottomBar ? bottomBar.offsetHeight : 0);
       var V_GAP = half + 14; // от центра точки до края карточки: радиус точки + хвостик
       var H_GAP = half + 10;
 
@@ -283,9 +314,9 @@
 
       var r = rect();
       var spaceAbove = p.y - V_GAP - PAD;
-      var spaceBelow = size.y - p.y - V_GAP - PAD;
+      var spaceBelow = size.y - p.y - V_GAP - PAD_B;
       var fitsSide = function (side) {
-        return side === "right" ? size.x - p.x - H_GAP - PAD >= r.w : p.x - H_GAP - PAD >= r.w;
+        return side === "right" ? size.x - p.x - H_GAP - PAD >= r.w : p.x - H_GAP - PAD_L >= r.w;
       };
       var side;
       if (spaceAbove >= r.h) side = "above";
@@ -300,11 +331,11 @@
 
       var left, top;
       if (side === "above" || side === "below") {
-        left = clamp(p.x - r.w / 2, PAD, size.x - PAD - r.w);
+        left = clamp(p.x - r.w / 2, PAD_L, size.x - PAD - r.w);
         top = side === "above" ? p.y - V_GAP - r.h : p.y + V_GAP;
       } else {
         left = side === "right" ? p.x + H_GAP : p.x - H_GAP - r.w;
-        top = clamp(p.y - r.h / 2, PAD, size.y - PAD - r.h);
+        top = clamp(p.y - r.h / 2, PAD, size.y - PAD_B - r.h);
       }
 
       // сдвигаем через offset попапа: Leaflet сам держит его привязанным к точке при перемещении и масштабе
@@ -323,16 +354,33 @@
     map.on("zoomend", place);
 
     function close() {
-      if (popup) popup.remove();
+      cancelClose();
+      var p = popup;
       popup = null;
-      pinned = false;
+      current = null;
+      sticky = false;
+      if (p) p.remove();
     }
 
     map.on("click", close);
     return {
-      preview: function (obj, latLng, size) { if (!pinned) open(obj, latLng, size, false); },
-      unpreview: function () { if (!pinned) close(); },
-      pin: function (obj, latLng, size) { open(obj, latLng, size, true); },
+      // наведение на точку (только там, где есть мышь)
+      enter: function (obj, latLng, size) {
+        if (!canHover) return;
+        if (current !== obj) sticky = false;
+        open(obj, latLng, size);
+      },
+      leave: function () { if (canHover) closeLater(); },
+      // тап/щелчок по точке: на тач-экране открывает; мышью карточка уже открыта наведением
+      tap: function (obj, latLng, size) {
+        if (current !== obj) sticky = false;
+        open(obj, latLng, size);
+      },
+      // из списка: держится до щелчка по карте или другой карточки
+      show: function (obj, latLng, size) {
+        open(obj, latLng, size);
+        sticky = true;
+      },
       close: close,
     };
   }
@@ -462,9 +510,10 @@
       var m = markerFor(obj);
       var pin = { marker: m.marker.addTo(map), size: m.size };
       var latLng = pin.marker.getLatLng();
-      pin.marker.on("mouseover", function () { cards.preview(obj, latLng, pin.size); });
-      pin.marker.on("mouseout", function () { cards.unpreview(); });
-      pin.marker.on("click", function () { cards.pin(obj, latLng, pin.size); });
+      pin.marker.on("mouseover", function () { cards.enter(obj, latLng, pin.size); });
+      pin.marker.on("mouseout", function () { cards.leave(); });
+      pin.marker.on("click", function () { cards.tap(obj, latLng, pin.size); });
+      pin.show = function () { cards.show(obj, latLng, pin.size); };
       pins[obj.slug] = pin;
     });
 
@@ -498,7 +547,7 @@
 
       function open() {
         if (seq !== focusSeq) return; // уже нажали другой объект
-        pin.marker.fire("click");
+        pin.show();
         markTags(slug);
       }
       if (reduce) {
